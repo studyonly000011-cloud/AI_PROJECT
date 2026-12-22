@@ -1,0 +1,320 @@
+/* ==========================================================================
+   BASE.CSS — Design tokens (variables), reset, typography & ambient grain
+   ========================================================================== */
+
+:root {
+  /* Core Palette (switches subtly via JS when Hero 3D palette changes) */
+  --bg: #08050F;
+  --surface: #140C24;
+  --surface-elevated: #1B1130;
+  --primary: #C657FF;   /* neon violet */
+  --second: #41FFF4;    /* electric cyan */
+  --pop: #E3FF61;       /* lime — use sparingly */
+  --text: #F6F6F6;
+  --muted: #A79FB8;
+
+  /* Derived tokens */
+  --border: rgba(246, 246, 246, 0.1);
+  --border-strong: rgba(246, 246, 246, 0.22);
+  --glass: rgba(20, 12, 36, 0.62);
+  --glow-primary: rgba(198, 87, 255, 0.28);
+  --glow-second: rgba(65, 255, 244, 0.22);
+  --glow-pop: rgba(227, 255, 97, 0.24);
+
+  /* Typography */
+  --font-display: "Syne", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  /* Sizing & rhythm */
+  --container-max: 1320px;
+  --pad-x: clamp(1.25rem, 4vw, 3.5rem);
+  --nav-height: 78px;
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Smooth palette themes when user clicks the Hero 3D scene */
+[data-palette="cyan"] {
+  --primary: #41FFF4;
+  --second: #6C8CFF;
+  --glow-primary: rgba(65, 255, 244, 0.28);
+  --glow-second: rgba(108, 140, 255, 0.22);
+}
+
+[data-palette="lime"] {
+  --primary: #C4FF4D;
+  --second: #41FFF4;
+  --glow-primary: rgba(196, 255, 77, 0.24);
+  --glow-second: rgba(65, 255, 244, 0.2);
+}
+
+[data-palette="blue"] {
+  --primary: #5E9BFF;
+  --second: #C657FF;
+  --glow-primary: rgba(94, 155, 255, 0.3);
+  --glow-second: rgba(198, 87, 255, 0.22);
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+  overflow-x: clip;
+  position: relative;
+}
+
+/* Lock scroll while loading screen or full-screen menu is open */
+body.is-locked {
+  overflow: hidden;
+}
+
+/* Hide default cursor only when custom cursor is active (desktop fine pointer) */
+body.has-custom-cursor,
+body.has-custom-cursor a,
+body.has-custom-cursor button,
+body.has-custom-cursor input,
+body.has-custom-cursor textarea,
+body.has-custom-cursor [role="button"] {
+  cursor: none;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 2px solid var(--pop);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
+/* Skip link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 9999;
+  padding: 0.75rem 1.25rem;
+  background: var(--pop);
+  color: #08050F;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  transition: top 0.2s var(--ease-out);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* Text selection */
+::selection {
+  background: var(--primary);
+  color: #08050F;
+}
+
+/* Sleek dark scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(198, 87, 255, 0.38);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--primary);
+}
+
+/* Container */
+.container {
+  width: 100%;
+  max-width: var(--container-max);
+  margin-inline: auto;
+  padding-inline: var(--pad-x);
+}
+
+/* Typography helpers */
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--second);
+  margin-bottom: 1.15rem;
+}
+
+.section-tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--second);
+  box-shadow: 0 0 10px var(--second);
+}
+
+.section-title {
+  font-size: clamp(2.1rem, 4.8vw, 4.25rem);
+  max-width: 18ch;
+  color: var(--text);
+}
+
+.section-sub {
+  margin-top: 1.1rem;
+  max-width: 58ch;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+}
+
+/* Word/char wrapper for GSAP heading reveals */
+.reveal-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+.reveal-word-inner {
+  display: inline-block;
+  will-change: transform, opacity;
+}
+
+/* Subtle film grain overlay (pure inline SVG data URI, zero external files) */
+.film-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  opacity: 0.042;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  mix-blend-mode: screen;
+}
+
+/* Animated gradient text logo ("UDAY") */
+.logo-animated {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: linear-gradient(
+    110deg,
+    #F6F6F6 0%,
+    var(--primary) 28%,
+    var(--second) 56%,
+    var(--pop) 82%,
+    #F6F6F6 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: logoShimmer 6.5s linear infinite;
+}
+
+@keyframes logoShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 260% 50%;
+  }
+}
+
+/* Respect Reduced Motion preference */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .logo-animated {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

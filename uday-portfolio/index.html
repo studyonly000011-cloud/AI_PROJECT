@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Uday's Portfolio — Front-End Web Developer</title>
+  <meta
+    name="description"
+    content="Portfolio of Uday Thakur, a front-end web developer from Ghaziabad, Delhi NCR, India building responsive, interactive websites with HTML, CSS, JavaScript, GSAP, and Three.js."
+  >
+  <meta name="theme-color" content="#08050F">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Google Fonts: Syne (headings), Inter (body), IBM Plex Mono (labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  >
+
+  <!-- Phosphor Icons (regular + fill, includes GitHub & LinkedIn logos) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/regular/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@phosphor-icons/web@2.1.2/src/fill/style.css">
+
+  <!-- Lenis smooth scroll stylesheet -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.css">
+
+  <!-- Site Stylesheets -->
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <!-- Three.js Import Map (exact requested version) -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <!-- GSAP, ScrollTrigger & Lenis (exact requested versions) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.1/dist/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" defer></script>
+</head>
+<body>
+  <!-- Skip link for keyboard accessibility -->
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <!-- Subtle CSS/SVG film grain overlay -->
+  <div class="film-grain" aria-hidden="true"></div>
+
+  <!-- Custom Cursor (auto-disabled on touch devices) -->
+  <div class="cursor-dot" id="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursor-ring" aria-hidden="true">
+    <span class="cursor-label" id="cursor-label"></span>
+  </div>
+
+  <!-- Floating Project Preview (follows cursor on Selected Work row hover) -->
+  <div class="project-float-preview" id="project-float-preview" aria-hidden="true">
+    <div class="project-float-inner" id="project-float-inner"></div>
+  </div>
+
+  <!-- 1. Loading Screen (0 to 100 counter, name reveal, curtain exit; max 3s) -->
+  <div class="loader" id="loader" aria-live="polite" aria-label="Loading portfolio">
+    <div class="loader-curtain loader-curtain-top"></div>
+    <div class="loader-curtain loader-curtain-bottom"></div>
+    <div class="loader-content">
+      <div class="loader-meta">
+        <span class="mono-label">Initializing Portfolio</span>
+        <span class="loader-count" id="loader-count">00</span>
+      </div>
+      <div class="loader-name-wrap">
+        <span class="loader-name" id="loader-name">UDAY THAKUR</span>
+      </div>
+      <div class="loader-bar-track">
+        <div class="loader-bar-fill" id="loader-bar-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. Navbar -->
+  <header class="navbar" id="navbar">
+    <a href="#hero" class="nav-logo magnetic" id="nav-logo" aria-label="Uday's Portfolio home">
+      <span class="logo-animated" data-brand>UDAY</span>
+      <span class="logo-dot" aria-hidden="true"></span>
+    </a>
+
+    <nav class="nav-links" aria-label="Primary navigation" id="desktop-nav"></nav>
+
+    <div class="nav-actions">
+      <button
+        type="button"
+        class="icon-btn sound-toggle magnetic"
+        id="sound-toggle"
+        aria-label="Toggle UI sound effects"
+        aria-pressed="false"
+        title="Sound: Off"
+      >
+        <i class="ph ph-speaker-simple-slash" id="sound-icon" aria-hidden="true"></i>
+        <span class="sound-state mono-label" id="sound-state">Off</span>
+      </button>
+
+      <a
+        href="assets/resume.pdf"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn-ghost btn-sm nav-resume magnetic"
+        id="nav-resume"
+        download
+      >
+        <i class="ph ph-file-arrow-down" aria-hidden="true"></i>
+        <span>Resume</span>
+      </a>
+
+      <button
+        type="button"
+        class="menu-toggle magnetic"
+        id="menu-toggle"
+        aria-label="Open navigation menu"
+        aria-expanded="false"
+        aria-controls="fullscreen-menu"
+      >
+        <span class="menu-toggle-text mono-label">Menu</span>
+        <span class="menu-toggle-lines" aria-hidden="true">
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Full-Screen Navigation Menu -->
+  <div class="fullscreen-menu" id="fullscreen-menu" aria-hidden="true">
+    <div class="menu-bg-glow" aria-hidden="true"></div>
+    <div class="menu-inner">
+      <div class="menu-header">
+        <span class="mono-label">(Navigation)</span>
+        <span class="mono-label" id="menu-location"></span>
+      </div>
+      <nav class="menu-links" id="menu-links" aria-label="Full-screen menu"></nav>
+      <div class="menu-footer" id="menu-footer"></div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main id="main-content">
+    <!-- 3. Hero Section with full-screen Three.js background -->
+    <section class="hero" id="hero" data-cursor-mode="drag" aria-label="Introduction">
+      <!-- Fallback CSS gradient & orbs if WebGL is unavailable -->
+      <div class="hero-fallback-bg" aria-hidden="true">
+        <div class="fallback-orb orb-1"></div>
+        <div class="fallback-orb orb-2"></div>
+        <div class="fallback-orb orb-3"></div>
+      </div>
+
+      <!-- Three.js Canvas mounts here -->
+      <div class="hero-canvas-wrap" id="hero-canvas-wrap">
+        <canvas id="hero-canvas" aria-label="Interactive 3D floating neon island and glossy shapes"></canvas>
+      </div>
+
+      <!-- Subtle vignette to guarantee readable foreground text -->
+      <div class="hero-vignette" aria-hidden="true"></div>
+
+      <!-- Foreground hero content (pointer-events selectively enabled on links/buttons) -->
+      <div class="container hero-content">
+        <div class="hero-top-row">
+          <div class="status-badge" id="hero-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="hero-badge-text">Open to internships and freelance front-end work</span>
+          </div>
+          <div class="palette-indicator" id="palette-indicator" aria-live="polite">
+            <span class="palette-swatch" id="palette-swatch"></span>
+            <span class="mono-label" id="palette-name">Violet</span>
+          </div>
+        </div>
+
+        <div class="hero-main">
+          <p class="hero-label mono-label" id="hero-small-label">Hey, I'm Uday Thakur</p>
+          <h1 class="hero-title" id="hero-title">
+            <span class="line-wrap"><span class="line-inner">I build websites</span></span>
+            <span class="line-wrap"><span class="line-inner hero-accent-line">that move.</span></span>
+          </h1>
+          <p class="hero-subline" id="hero-subline">
+            Front-end developer from Delhi NCR, turning curiosity into interfaces you want to play with.
+          </p>
+          <div class="hero-actions" id="hero-actions"></div>
+        </div>
+
+        <div class="hero-bottom-row">
+          <div class="hero-hint" id="hero-hint">
+            <i class="ph ph-hand-grabbing" aria-hidden="true"></i>
+            <span class="mono-label">Drag to rotate / Click to change colour</span>
+          </div>
+          <a href="#about" class="scroll-cue magnetic" aria-label="Scroll to About section">
+            <span class="mono-label">Scroll</span>
+            <i class="ph ph-arrow-down" aria-hidden="true"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Infinite Marquee (speeds up with scroll velocity) -->
+    <section class="marquee-section" aria-label="Highlights">
+      <div class="marquee-track" id="marquee-track"></div>
+    </section>
+
+    <!-- 5. (01) About -->
+    <section class="section about-section" id="about" aria-labelledby="about-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-label section-tag" id="about-label">(01) About</span>
+          <h2 class="section-title reveal-heading" id="about-heading"></h2>
+        </div>
+        <div class="about-grid">
+          <div class="about-copy" id="about-copy"></div>
+          <div class="about-facts" id="about-facts"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. (02) Skills (4 groups, draggable chips on desktop, no percentage bars) -->
+    <section class="section skills-section" id="skills" aria-labelledby="skills-heading">
+      <div class="container">
+        <div class="section-header section-header-row">
+          <div>
+            <span class="mono-label section-tag" id="skills-label">(02) Skills</span>
+            <h2 class="section-title reveal-heading" id="skills-heading"></h2>
+          </div>
+          <div class="skills-hint-box">
+            <i class="ph ph-cursor-click" aria-hidden="true"></i>
+            <span class="mono-label" id="skills-note"></span>
+            <button type="button" class="btn-link mono-label" id="reset-chips-btn" hidden>
+              <i class="ph ph-arrow-counter-clockwise" aria-hidden="true"></i>
+              Reset
+            </button>
+          </div>
+        </div>
+        <div class="skills-grid" id="skills-grid"></div>
+      </div>
+    </section>
+
+    <!-- 7. (03) Selected Work -->
+    <section class="section work-section" id="work" aria-labelledby="work-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-label section-tag" id="work-label">(03) Selected Work</span>
+          <h2 class="section-title reveal-heading" id="work-heading"></h2>
+          <p class="section-sub" id="work-subheading"></p>
+        </div>
+        <div class="project-list" id="project-list"></div>
+      </div>
+    </section>
+
+    <!-- 8. (04) Concept Lab -->
+    <section class="section lab-section" id="lab" aria-labelledby="lab-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-label section-tag" id="lab-label">(04) Concept Lab</span>
+          <h2 class="section-title reveal-heading" id="lab-heading"></h2>
+          <p class="section-sub" id="lab-subheading"></p>
+        </div>
+        <div class="lab-grid" id="lab-grid"></div>
+      </div>
+    </section>
+
+    <!-- 9. (05) Services + Method -->
+    <section class="section services-section" id="services" aria-labelledby="services-heading">
+      <div class="container">
+        <div class="section-header">
+          <span class="mono-label section-tag" id="services-label">(05) Services</span>
+          <h2 class="section-title reveal-heading" id="services-heading"></h2>
+        </div>
+        <div class="services-grid" id="services-grid"></div>
+
+        <div class="method-block">
+          <div class="method-header">
+            <span class="mono-label section-tag" id="method-label">How I work</span>
+          </div>
+          <div class="method-grid" id="method-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. (06) Experience + Journey -->
+    <section class="section journey-section" id="journey" aria-labelledby="journey-heading">
+      <div class="container">
+        <div class="exp-journey-grid">
+          <div class="exp-column">
+            <div class="section-header">
+              <span class="mono-label section-tag" id="experience-label">(06) Experience</span>
+              <h2 class="section-title reveal-heading" id="experience-heading"></h2>
+            </div>
+            <div class="experience-list" id="experience-list"></div>
+          </div>
+
+          <div class="journey-column">
+            <div class="section-header">
+              <span class="mono-label section-tag" id="journey-label">Journey</span>
+              <h2 class="section-title reveal-heading" id="journey-heading"></h2>
+            </div>
+            <div class="timeline" id="timeline">
+              <div class="timeline-track" aria-hidden="true">
+                <div class="timeline-progress" id="timeline-progress"></div>
+              </div>
+              <div class="timeline-items" id="timeline-items"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 11. (07) FAQ -->
+    <section class="section faq-section" id="faq" aria-labelledby="faq-heading">
+      <div class="container faq-container">
+        <div class="section-header">
+          <span class="mono-label section-tag" id="faq-label">(07) FAQ</span>
+          <h2 class="section-title reveal-heading" id="faq-heading"></h2>
+        </div>
+        <div class="faq-list" id="faq-list"></div>
+      </div>
+    </section>
+
+    <!-- 12. (08) Contact -->
+    <section class="section contact-section" id="contact" aria-labelledby="contact-heading">
+      <div class="container">
+        <div class="contact-glow" aria-hidden="true"></div>
+        <div class="section-header">
+          <span class="mono-label section-tag" id="contact-label">(08) Contact</span>
+          <h2 class="contact-title reveal-heading" id="contact-heading"></h2>
+          <p class="section-sub" id="contact-subline"></p>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-info" id="contact-info"></div>
+
+          <form class="contact-form" id="contact-form" novalidate>
+            <div class="form-field">
+              <label for="contact-name" class="mono-label">Your Name</label>
+              <input
+                type="text"
+                id="contact-name"
+                name="name"
+                placeholder="e.g. Aarav Sharma"
+                autocomplete="name"
+                required
+              >
+            </div>
+            <div class="form-field">
+              <label for="contact-email" class="mono-label">Your Email</label>
+              <input
+                type="email"
+                id="contact-email"
+                name="email"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              >
+            </div>
+            <div class="form-field">
+              <label for="contact-message" class="mono-label">Message</label>
+              <textarea
+                id="contact-message"
+                name="message"
+                rows="4"
+                placeholder="Tell me a little about the role, project, or idea..."
+                required
+              ></textarea>
+            </div>
+            <div class="form-footer">
+              <button type="submit" class="btn btn-pop magnetic">
+                <i class="ph ph-paper-plane-tilt" aria-hidden="true"></i>
+                <span>Open in Email App</span>
+              </button>
+              <p class="form-note" id="contact-form-note"></p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 13. Footer -->
+  <footer class="footer" id="footer">
+    <div class="container footer-inner">
+      <div class="footer-top">
+        <a href="#hero" class="footer-brand" aria-label="Back to top">
+          <span class="logo-animated" data-brand>UDAY</span>
+        </a>
+        <div class="footer-socials" id="footer-socials"></div>
+      </div>
+      <div class="footer-bottom">
+        <p class="mono-label footer-copy" id="footer-copy"></p>
+        <p class="mono-label footer-easter-hint">Tip: try typing <kbd>uday</kbd> anywhere</p>
+        <a href="#hero" class="btn-link mono-label magnetic" id="back-to-top">
+          <span>Back to top</span>
+          <i class="ph ph-arrow-up" aria-hidden="true"></i>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Toast notification container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- App Entry Point (ES Module) -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
